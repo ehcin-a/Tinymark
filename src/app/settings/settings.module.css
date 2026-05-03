@@ -1,0 +1,157 @@
+.page {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.shell {
+  width: min(100%, 430px);
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.topRow {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-strong);
+  min-height: 52px;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 0 16px;
+  border-right: 1px solid rgba(122, 42, 49, 0.25);
+  background: #efe2cf;
+  color: #7a2a31;
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transition: filter 120ms;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backButton:hover {
+  filter: brightness(0.98);
+}
+
+.topTitle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.topTitleText {
+  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.topTitleMark {
+  color: #7a2a31;
+}
+
+.topMeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 0 16px;
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeading,
+.fieldLabel {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.modeButton {
+  min-width: 88px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(122, 42, 49, 0.3);
+  background: #efe2cf;
+  color: #7a2a31;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: filter 120ms;
+}
+
+.modeButton[data-on="true"] {
+  background: #7a2a31;
+  color: #f7efe3;
+}
+
+.modeButton:hover {
+  filter: brightness(0.98);
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-size: 0.9rem;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: rgba(122, 42, 49, 0.5);
+}
+
+.note,
+.saved {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.note {
+  color: var(--muted);
+}
+
+.saved {
+  color: var(--foreground);
+}

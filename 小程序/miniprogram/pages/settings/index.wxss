@@ -1,0 +1,149 @@
+.page-root {
+  min-height: 100vh;
+  background: #f4f2ed;
+}
+
+.settings-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #f4f2ed;
+  color: #111010;
+  display: flex;
+  flex-direction: column;
+  border-left: 1rpx solid #c8c4bc;
+  border-right: 1rpx solid #c8c4bc;
+}
+
+.nav-shell {
+  background: #f4f2ed;
+}
+
+.tap-button {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.top-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+  align-items: stretch;
+  border-bottom: 1rpx solid #111010;
+  background: #f4f2ed;
+}
+
+.back-action,
+.top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111010;
+  font-size: 24rpx;
+  letter-spacing: 5rpx;
+}
+
+.back-action {
+  padding: 0 16px;
+  border-right: 1rpx solid rgba(122, 42, 49, 0.25);
+  background: #efe2cf;
+  color: #7a2a31;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.top-meta {
+  min-width: 64px;
+  padding: 0 16px;
+  border-left: 1rpx solid #c8c4bc;
+  color: #888580;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.top-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.brand-text {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #111010;
+}
+
+.brand-mark {
+  color: #7a2a31;
+}
+
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: #fafaf8;
+  border-bottom: 1rpx solid #c8c4bc;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-title {
+  color: #888580;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mode-button {
+  min-width: 88px;
+  min-height: 38px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(122, 42, 49, 0.3);
+  background: #efe2cf;
+  color: #7a2a31;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.mode-button-on {
+  background: #7a2a31;
+  color: #f7efe3;
+}
+
+.key-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1rpx solid #c8c4bc;
+  background: #eeecea;
+  color: #111010;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.note {
+  display: block;
+  color: #888580;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.saved {
+  display: block;
+  color: #111010;
+  font-size: 13px;
+}

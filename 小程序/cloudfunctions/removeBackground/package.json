@@ -1,0 +1,10 @@
+{
+  "name": "removeBackground",
+  "version": "1.0.0",
+  "description": "tinymark precise mark cutout",
+  "main": "index.js",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.4.0"
+  }
+}

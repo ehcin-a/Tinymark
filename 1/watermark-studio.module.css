@@ -1,0 +1,540 @@
+/* ── App shell ── */
+.app {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.shell {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* ── Error bar ── */
+.errorBar {
+  padding: 11px 16px;
+  background: #111010;
+  color: #F4F2ED;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+/* ── PAGE COMMON ── */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Page 1: MARK ── */
+
+/* Top header row */
+.topRow {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-strong);
+  height: 52px;
+}
+
+.markThumb {
+  width: 52px;
+  height: 52px;
+  border-right: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.markThumbLabel {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.topTitle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.topTitleText {
+  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.countChip {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms;
+}
+
+.countChip:hover { background: var(--surface-2); }
+
+/* Hero stage - mark preview */
+.heroStage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  position: relative;
+  min-height: 52vh;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.heroStageLabel {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.markStageInner {
+  width: min(72vw, 280px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.containImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stageHint {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.emptyButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 28px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background 120ms;
+}
+
+.emptyButton:hover { background: var(--surface-2); }
+
+.emptyButtonIcon {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+/* Status + actions */
+.bottomBar {
+  border-top: 1px solid var(--border);
+}
+
+.statusLine {
+  display: block;
+  padding: 10px 16px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.secondaryButton {
+  min-height: 52px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.secondaryButton:hover { background: var(--surface-2); }
+
+.primaryButton {
+  min-height: 52px;
+  border: none;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 120ms;
+}
+
+.primaryButton:hover { opacity: 0.85; }
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── Page 2: APPLY ── */
+
+.applyHeader {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-strong);
+  height: 52px;
+}
+
+.ghostButton {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.ghostButton:hover { background: var(--surface-2); }
+
+.applyTitle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.previewCount {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-left: 1px solid var(--border);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preview stage */
+.previewStage {
+  flex: 1;
+  min-height: 52vh;
+  background: var(--surface-2);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-strong);
+  position: relative;
+}
+
+.carousel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.carousel::-webkit-scrollbar { display: none; }
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  padding: 20px;
+  scroll-snap-align: start;
+}
+
+.slideSurface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: calc(52vh - 40px);
+  display: grid;
+  place-items: center;
+}
+
+.markOverlay {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.markOverlay:active { cursor: grabbing; }
+
+.overlayTile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.overlayTile[data-placement="left"] { flex-direction: row; }
+.overlayTile[data-placement="right"] { flex-direction: row; }
+.overlayTile[data-placement="overlay"] { justify-content: center; }
+
+.overlayGraphic {
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.overlayText,
+.overlayTextOverlay {
+  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.overlayTextOverlay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+
+.emptyHint {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Controls ── */
+.controlStrip {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each panel is a section with a ruled top */
+.panelCard {
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+
+.panelCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sectionHeading {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panelCardBody {
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Control row: label | slider | value */
+.controlRow {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  gap: 10px;
+  align-items: center;
+}
+
+.controlRow span {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.controlRow strong {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.controlRow input[type="range"] {
+  width: 100%;
+  accent-color: var(--foreground);
+  height: 1px;
+  cursor: pointer;
+}
+
+/* Segmented control - sharp rectangular, newspaper-style */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border-strong);
+}
+
+.segment,
+.segmentActive {
+  min-height: 36px;
+  border: none;
+  border-right: 1px solid var(--border-strong);
+  cursor: pointer;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 100ms;
+}
+
+.segment:last-child,
+.segmentActive:last-child {
+  border-right: none;
+}
+
+.segment {
+  background: transparent;
+  color: var(--muted);
+}
+
+.segment:hover { background: var(--surface-2); }
+
+.segmentActive {
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+
+/* Color row */
+.colorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.colorRowLabel {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.colorPicker {
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Swatches */
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  outline: 1px solid rgba(0,0,0,0.08);
+  transition: transform 100ms;
+}
+
+.swatch:hover { transform: scale(1.15); }
+
+/* Text inputs (time/location) */
+.textInputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.miniInput {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  transition: border-color 120ms;
+}
+
+.miniInput:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.miniInput::placeholder {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 480px) {
+  .shell { border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
+}

@@ -1,0 +1,374 @@
+<page-meta page-style="{{pageStyle}}"></page-meta>
+<view class="page-root">
+  <view class="shell">
+    <view wx:if="{{currentPage === 'mark'}}" class="flow-page mark-page">
+      <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+        <view class="top-row" style="min-height: {{navBarHeight}}px; padding-right: {{navSideWidth}}px;">
+          <view class="top-title">
+            <text class="brand-text">tiny</text>
+            <text class="brand-text brand-mark">mark</text>
+          </view>
+          <navigator class="top-action" url="/pages/settings/index">设置</navigator>
+        </view>
+      </view>
+
+      <scroll-view class="background-tray" scroll-x="true" show-scrollbar="false">
+        <view class="background-add" bindtap="chooseBackgrounds">
+          <text class="background-add-icon">+</text>
+          <text class="background-add-text">添加图片</text>
+        </view>
+
+        <block wx:if="{{backgroundImages.length}}">
+          <view
+            wx:for="{{backgroundImages}}"
+            wx:key="id"
+            class="background-chip {{selectedIndex === index ? 'background-chip-active' : ''}}"
+          >
+            <view class="background-chip-button" data-index="{{index}}" bindtap="selectImage">
+              <image class="background-chip-image" mode="aspectFill" src="{{item.path}}" />
+              <text class="background-chip-name">{{item.name}}</text>
+            </view>
+            <view class="background-chip-remove" data-id="{{item.id}}" catchtap="removeImage">×</view>
+          </view>
+        </block>
+
+        <view wx:else class="background-tray-hint">
+          <text>添加后的图片会显示在这里</text>
+        </view>
+      </scroll-view>
+
+      <view class="hero-stage">
+        <text class="hero-stage-label">MARK 预览</text>
+        <view class="mark-stage-inner">
+          <image wx:if="{{markPreviewPath}}" class="mark-preview-image" mode="aspectFit" src="{{markPreviewPath}}" />
+          <image wx:elif="{{markSourcePath}}" class="mark-preview-image source-image" mode="aspectFit" src="{{markSourcePath}}" />
+          <view wx:else class="empty-mark" bindtap="chooseMark">
+            <text class="empty-plus">+</text>
+            <text class="empty-title">添加 mark</text>
+          </view>
+        </view>
+
+        <view wx:if="{{isProcessingMark}}" class="processing-layer">
+          <text>正在生成 mark...</text>
+        </view>
+      </view>
+
+      <view class="mark-helper-bar">
+        <button class="mark-helper-button" bindtap="openHandDrawEntry">{{markSourcePath ? '画边缘' : '手绘 mark'}}</button>
+      </view>
+
+      <view class="bottom-bar">
+        <text class="status-line">{{statusText}}</text>
+        <view class="bottom-actions">
+          <button class="secondary-button" bindtap="chooseMark">{{markSourcePath ? '更换 mark' : '选择 mark'}}</button>
+          <button class="primary-button" bindtap="continueToApply" disabled="{{!markGeometry}}">继续</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="flow-page apply-page">
+      <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+        <view class="apply-head" style="min-height: {{navBarHeight}}px; padding-right: {{navSideWidth}}px;">
+          <view class="ghost-button tap-button" bindtap="backToMark">返回</view>
+          <text class="apply-title">应用</text>
+          <text wx:if="{{backgroundImages.length}}" class="preview-count">{{selectedIndex + 1}} / {{backgroundImages.length}}</text>
+          <text wx:else class="preview-count">PNG</text>
+        </view>
+      </view>
+
+      <view class="preview-stage" catchtouchmove="stopTouchMove">
+        <view
+          class="preview-frame"
+          style="width: {{previewCanvasWidth}}px; height: {{previewCanvasHeight}}px;"
+        >
+          <image wx:if="{{previewBackgroundPath}}" class="preview-background" mode="aspectFit" src="{{previewBackgroundPath}}" />
+          <movable-area
+            wx:if="{{markGeometry}}"
+            id="previewStickerArea"
+            class="preview-sticker-area"
+            style="left: {{previewImageLeft}}px; top: {{previewImageTop}}px; width: {{previewImageWidth}}px; height: {{previewImageHeight}}px;"
+            catchtouchmove="stopTouchMove"
+          >
+            <movable-view
+              wx:if="{{stickerVisible}}"
+              id="previewStickerMovable"
+              class="preview-sticker-movable"
+              direction="all"
+              damping="24"
+              out-of-bounds="{{false}}"
+              x="{{stickerAreaX}}"
+              y="{{stickerAreaY}}"
+              style="width: {{stickerCanvasWidth}}px; height: {{stickerCanvasHeight}}px;"
+              catchtouchstart="lockApplyScroll"
+              catchtouchmove="stopTouchMove"
+              bindtouchend="handleStickerTouchEnd"
+              bindtouchcancel="handleStickerTouchEnd"
+            >
+              <canvas
+                canvas-id="stickerCanvas"
+                class="preview-sticker"
+                style="width: {{stickerCanvasWidth}}px; height: {{stickerCanvasHeight}}px;"
+                disable-scroll="true"
+                catchtouchstart="lockApplyScroll"
+                catchtouchmove="stopTouchMove"
+              />
+            </movable-view>
+          </movable-area>
+          <view wx:if="{{!previewReady}}" class="preview-empty">
+            <text class="preview-empty-text">{{markGeometry ? '正在生成预览...' : '先添加 mark'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="nav-row" wx:if="{{backgroundImages.length > 1}}">
+        <view class="nav-button tap-button {{selectedIndex === 0 ? 'nav-button-disabled' : ''}}" bindtap="prevImage">←</view>
+        <text class="nav-text">{{selectedIndex + 1}} / {{backgroundImages.length}}</text>
+        <view class="nav-button tap-button {{selectedIndex === backgroundImages.length - 1 ? 'nav-button-disabled' : ''}}" bindtap="nextImage">→</view>
+      </view>
+
+      <view class="control-strip">
+        <view class="panel-card">
+          <view class="panel-card-head">
+            <text class="section-heading">叠加大小</text>
+          </view>
+          <view class="panel-card-body">
+            <view class="control-row">
+              <text class="control-label">大小</text>
+              <slider
+                class="control-slider"
+                activeColor="#111010"
+                backgroundColor="#c8c4bc"
+                bindchange="handleSliderChange"
+                block-color="#111010"
+                data-key="markSize"
+                max="180"
+                min="30"
+                value="{{markSize}}"
+              />
+              <text class="control-value">{{markSize}}%</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="panel-card">
+          <view class="panel-card-head">
+            <text class="section-heading">颜色与形态</text>
+          </view>
+          <view class="panel-card-body">
+            <view wx:if="{{markSupportsFill}}" class="segmented">
+              <view class="segment tap-button {{shapeMode === 'stroke' ? 'segment-active' : ''}}" data-value="stroke" bindtap="setShapeMode">空心</view>
+              <view class="segment tap-button {{shapeMode === 'fill' ? 'segment-active' : ''}}" data-value="fill" bindtap="setShapeMode">填充</view>
+              <view class="segment tap-button {{shapeMode === 'gradient' ? 'segment-active' : ''}}" data-value="gradient" bindtap="setShapeMode">渐变</view>
+            </view>
+            <view wx:else class="segmented segmented-single">
+              <view class="segment segment-active segment-static">线条</view>
+            </view>
+            <text wx:if="{{!markSupportsFill}}" class="shape-locked-note">开放线条不支持填充</text>
+
+            <text class="subheading">推荐色</text>
+            <scroll-view class="swatch-row" wx:if="{{recommendedColors.length}}" scroll-x="true" show-scrollbar="false">
+              <view class="swatch-row-inner">
+                <view wx:for="{{recommendedColors}}" wx:key="*this" class="swatch" data-color="{{item}}" bindtap="applyRecommendedColor" style="background: {{item}};"></view>
+              </view>
+            </scroll-view>
+            <view wx:else class="empty-hint">选中图片后会出现推荐色</view>
+
+            <view class="segmented {{markSupportsFill ? '' : 'segmented-two'}}">
+              <view class="segment tap-button {{activeColorTarget === 'outline' ? 'segment-active' : ''}}" data-target="outline" bindtap="setActiveColorTarget">边框</view>
+              <view wx:if="{{markSupportsFill}}" class="segment tap-button {{activeColorTarget === 'fill' ? 'segment-active' : ''}}" data-target="fill" bindtap="setActiveColorTarget">内容</view>
+              <view class="segment tap-button {{activeColorTarget === 'text' ? 'segment-active' : ''}}" data-target="text" bindtap="setActiveColorTarget">文字</view>
+            </view>
+
+            <view class="input-row">
+              <text class="input-label">{{activeColorTarget === 'fill' && shapeMode === 'gradient' ? '主色' : '颜色'}}</text>
+              <view class="color-input-wrap">
+                <view class="color-preview" style="background: {{activeColorValue}};"></view>
+                <input class="hex-input" bindblur="commitActiveColorInput" bindinput="handleActiveColorInput" value="{{activeColorValue}}" />
+              </view>
+            </view>
+
+            <view wx:if="{{activeColorTarget === 'outline'}}" class="control-list">
+              <view class="control-row">
+                <text class="control-label">透明</text>
+                <slider
+                  class="control-slider"
+                  activeColor="#111010"
+                  backgroundColor="#c8c4bc"
+                  bindchange="handleSliderChange"
+                  block-color="#111010"
+                  data-key="outlineOpacity"
+                  max="100"
+                  min="0"
+                  value="{{outlineOpacity}}"
+                />
+                <text class="control-value">{{outlineOpacity}}%</text>
+              </view>
+              <view class="control-row">
+                <text class="control-label">粗细</text>
+                <slider
+                  class="control-slider"
+                  activeColor="#111010"
+                  backgroundColor="#c8c4bc"
+                  bindchange="handleSliderChange"
+                  block-color="#111010"
+                  data-key="strokeWidth"
+                  max="30"
+                  min="0"
+                  value="{{strokeWidth}}"
+                />
+                <text class="control-value">{{strokeWidth}}px</text>
+              </view>
+            </view>
+
+            <view wx:if="{{activeColorTarget === 'fill'}}" class="control-list">
+              <view wx:if="{{shapeMode === 'gradient'}}" class="input-row input-row-inner">
+                <text class="input-label">副色</text>
+                <view class="color-input-wrap">
+                  <view class="color-preview" style="background: {{secondaryColor}};"></view>
+                  <input class="hex-input" bindblur="commitSecondaryColorInput" bindinput="handleSecondaryColorInput" value="{{secondaryColor}}" />
+                </view>
+              </view>
+              <view class="control-row">
+                <text class="control-label">透明</text>
+                <slider
+                  class="control-slider"
+                  activeColor="#111010"
+                  backgroundColor="#c8c4bc"
+                  bindchange="handleSliderChange"
+                  block-color="#111010"
+                  data-key="fillOpacity"
+                  max="100"
+                  min="0"
+                  value="{{fillOpacity}}"
+                />
+                <text class="control-value">{{fillOpacity}}%</text>
+              </view>
+            </view>
+
+            <view wx:if="{{activeColorTarget === 'text'}}">
+              <view class="stamp-grid">
+                <input class="stamp-input" data-key="textTime" bindinput="handleInputChange" placeholder="时间" value="{{textTime}}" />
+                <input class="stamp-input" data-key="textLocation" bindinput="handleInputChange" placeholder="地点" value="{{textLocation}}" />
+              </view>
+
+              <view class="control-list">
+                <view class="control-row">
+                  <text class="control-label">透明</text>
+                  <slider
+                    class="control-slider"
+                    activeColor="#111010"
+                    backgroundColor="#c8c4bc"
+                    bindchange="handleSliderChange"
+                    block-color="#111010"
+                    data-key="textOpacity"
+                    max="100"
+                    min="0"
+                    value="{{textOpacity}}"
+                  />
+                  <text class="control-value">{{textOpacity}}%</text>
+                </view>
+                <view class="control-row">
+                  <text class="control-label">字号</text>
+                  <slider
+                    class="control-slider"
+                    activeColor="#111010"
+                    backgroundColor="#c8c4bc"
+                    bindchange="handleSliderChange"
+                    block-color="#111010"
+                    data-key="textSize"
+                    max="180"
+                    min="30"
+                    value="{{textSize}}"
+                  />
+                  <text class="control-value">{{textSize}}%</text>
+                </view>
+              </view>
+
+              <view class="segmented">
+                <view class="segment tap-button {{textPlacement === 'left' ? 'segment-active' : ''}}" data-value="left" bindtap="setTextPlacement">左侧</view>
+                <view class="segment tap-button {{textPlacement === 'overlay' ? 'segment-active' : ''}}" data-value="overlay" bindtap="setTextPlacement">覆盖</view>
+                <view class="segment tap-button {{textPlacement === 'right' ? 'segment-active' : ''}}" data-value="right" bindtap="setTextPlacement">右侧</view>
+              </view>
+
+              <view class="text-style-grid">
+                <view class="segmented segmented-two">
+                  <view class="segment tap-button {{!textBold ? 'segment-active' : ''}}" data-value="false" bindtap="setTextBold">常规</view>
+                  <view class="segment tap-button {{textBold ? 'segment-active' : ''}}" data-value="true" bindtap="setTextBold">加粗</view>
+                </view>
+
+                <view class="font-group">
+                  <text class="font-label">字体</text>
+                  <view class="font-button-row">
+                    <view wx:for="{{fontOptions}}" wx:key="value" class="font-button tap-button {{textFont === item.value ? 'font-button-active' : ''}}" data-value="{{item.value}}" bindtap="setTextFont">
+                      <text class="font-glyph font-{{item.value}}">{{item.sample}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-bar">
+        <text class="status-line">{{statusText}}</text>
+        <view class="bottom-actions">
+          <view
+            class="secondary-button tap-button {{isExportingWatermark || isSaving || !markGeometry ? 'button-disabled' : ''}}"
+            bindtap="handleExportWatermarkTap"
+          >{{isExportingWatermark ? '导出中...' : '导出水印 PNG'}}</view>
+          <view
+            class="primary-button tap-button {{isSaving || isExportingWatermark || !backgroundImages.length || !markGeometry ? 'button-disabled' : ''}}"
+            bindtap="handleSaveTap"
+          >{{isSaving ? '保存中...' : '保存当前'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{isHandDrawOpen}}" class="handdraw-layer" catchtouchmove="stopTouchMove">
+      <view class="handdraw-backdrop" bindtap="closeHandDrawMark"></view>
+      <view class="handdraw-panel">
+        <view class="handdraw-head">
+          <text class="handdraw-title">{{handDrawHasSource ? '画边缘' : '手绘 mark'}}</text>
+          <text class="handdraw-meta">{{handDrawStrokeCount}} 笔</text>
+        </view>
+        <text class="handdraw-tip">{{handDrawTip}}</text>
+        <view class="handdraw-canvas-shell">
+          <view
+            class="handdraw-canvas-wrap"
+            style="width: {{handDrawCanvasWidth}}px; height: {{handDrawCanvasHeight}}px;"
+          >
+            <image
+              wx:if="{{handDrawHasSource}}"
+              class="handdraw-source-image"
+              mode="scaleToFill"
+              src="{{handDrawSourcePath}}"
+              style="left: {{handDrawImageLeft}}px; top: {{handDrawImageTop}}px; width: {{handDrawImageWidth}}px; height: {{handDrawImageHeight}}px;"
+            />
+            <canvas
+              id="handDrawCanvas"
+              canvas-id="handDrawCanvas"
+              class="handdraw-canvas {{handDrawHasSource ? 'handdraw-canvas-overlay' : ''}}"
+              style="width: {{handDrawCanvasWidth}}px; height: {{handDrawCanvasHeight}}px;"
+              disable-scroll="true"
+              catchtouchstart="handleHandDrawStart"
+              catchtouchmove="handleHandDrawMove"
+              catchtouchend="handleHandDrawEnd"
+              catchtouchcancel="handleHandDrawEnd"
+            />
+          </view>
+        </view>
+        <view class="handdraw-actions">
+          <button class="handdraw-secondary" bindtap="closeHandDrawMark">关闭</button>
+          <button class="handdraw-secondary" bindtap="undoHandDraw">撤销</button>
+          <button class="handdraw-primary" bindtap="finishHandDrawMark" loading="{{isProcessingMark}}">生成 mark</button>
+        </view>
+      </view>
+    </view>
+
+    <canvas canvas-id="analysisCanvas" class="hidden-canvas" style="width: {{analysisCanvasWidth}}px; height: {{analysisCanvasHeight}}px;" />
+    <canvas canvas-id="handMaskCanvas" class="hidden-canvas" style="width: {{handMaskCanvasWidth}}px; height: {{handMaskCanvasHeight}}px;" />
+    <canvas canvas-id="markCanvas" class="hidden-canvas" style="width: {{markCanvasWidth}}px; height: {{markCanvasHeight}}px;" />
+    <canvas canvas-id="composeCanvas" class="hidden-canvas" style="width: {{composeCanvasWidth}}px; height: {{composeCanvasHeight}}px;" />
+  </view>
+</view>

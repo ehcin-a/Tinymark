@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯前端抠图 + 手动修正 Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f1e8;
+      --panel: rgba(255, 255, 255, 0.88);
+      --line: rgba(32, 24, 16, 0.12);
+      --text: #1f1a14;
+      --muted: #6d6358;
+      --accent: #cc5c2a;
+      --accent-dark: #8f3510;
+      --keep: #238c62;
+      --erase: #cf4b3d;
+      --point: #1d73b2;
+      --danger: #b42318;
+      --shadow: 0 24px 60px rgba(34, 24, 12, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(204, 92, 42, 0.14), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(49, 128, 111, 0.14), transparent 26%),
+        linear-gradient(180deg, #f7f2ea 0%, #f3ede3 100%);
+    }
+
+    .shell {
+      width: min(1160px, calc(100vw - 32px));
+      margin: 32px auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      padding: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 50px);
+      line-height: 0.95;
+    }
+
+    .summary {
+      margin: 14px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .toolbar {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .button,
+    .file-button,
+    .download {
+      height: 46px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .button,
+    .file-button {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    }
+
+    .button.ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+    }
+
+    .button.tool-active[data-tool="point"] {
+      background: rgba(29, 115, 178, 0.12);
+      color: var(--point);
+      border: 1px solid rgba(29, 115, 178, 0.26);
+    }
+
+    .button.tool-active[data-tool="keep"] {
+      background: rgba(35, 140, 98, 0.12);
+      color: var(--keep);
+      border: 1px solid rgba(35, 140, 98, 0.26);
+    }
+
+    .button.tool-active[data-tool="erase"] {
+      background: rgba(207, 75, 61, 0.12);
+      color: var(--erase);
+      border: 1px solid rgba(207, 75, 61, 0.26);
+    }
+
+    .download {
+      background: #ece4d8;
+      color: var(--text);
+      border: 1px solid rgba(32, 24, 16, 0.08);
+    }
+
+    .button:hover,
+    .file-button:hover,
+    .download:hover {
+      transform: translateY(-1px);
+    }
+
+    .button:disabled,
+    .file-button.disabled,
+    .download.disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    .button:disabled {
+      background: #8b8277;
+      color: #fff;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .slider {
+      min-height: 46px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .slider output {
+      min-width: 40px;
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 128px;
+      accent-color: var(--accent);
+    }
+
+    .status {
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .status[data-kind="error"] {
+      color: var(--danger);
+      border-color: rgba(180, 35, 24, 0.18);
+      background: rgba(255, 245, 244, 0.9);
+    }
+
+    .status[data-kind="loading"]::before {
+      content: "处理中...";
+      display: inline-block;
+      margin-right: 10px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tip {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 18px;
+    }
+
+    .canvas-panel {
+      padding: 18px;
+    }
+
+    .panel-title {
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .canvas-shell {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(249, 248, 245, 0.94), rgba(240, 235, 227, 0.94));
+    }
+
+    .canvas-shell.checker {
+      background:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.03) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.03) 75%),
+        linear-gradient(45deg, rgba(0, 0, 0, 0.03) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.03) 75%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(238, 235, 229, 0.94));
+      background-position: 0 0, 12px 12px, 0 0;
+      background-size: 24px 24px, 24px 24px, auto;
+    }
+
+    .canvas-shell.empty::after {
+      content: attr(data-empty);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .canvas-shell.interactive.ready {
+      cursor: crosshair;
+    }
+
+    .canvas-stack {
+      position: relative;
+      min-height: 380px;
+    }
+
+    .canvas-shell.compact .canvas-stack {
+      min-height: 180px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .canvas-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay-canvas {
+      touch-action: none;
+    }
+
+    .result-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .legend {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend i {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .legend .dot-point {
+      background: var(--point);
+    }
+
+    .legend .dot-keep {
+      background: var(--keep);
+    }
+
+    .legend .dot-erase {
+      background: var(--erase);
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-stack {
+        min-height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel hero">
+      <p class="eyebrow">Local Only / Browser Demo</p>
+      <h1>自动抠图先出结果，再用点按和涂抹把边缘修回来。</h1>
+      <p class="summary">
+        这个 demo 继续保持纯前端本地运行。先用 ONNX Runtime Web + U2NetP 生成初始 mask，
+        然后允许用户在原图上点按前景提示点，或用“保留 / 删除”画笔直接涂抹，再把这些约束
+        合并进原始 mask，完成一次更可控的优化抠图。
+      </p>
+
+      <div class="toolbar">
+        <label class="file-button" for="fileInput">上传图片</label>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button id="runButton" class="button primary" disabled>开始自动抠图</button>
+        <button id="optimizeButton" class="button" disabled>优化抠图</button>
+        <button id="clearButton" class="button ghost" disabled>清除标注</button>
+        <a id="downloadButton" class="download disabled" href="#" download="cutout.png" aria-disabled="true">下载 PNG</a>
+      </div>
+
+      <div class="toolbar control-row">
+        <div class="toggle-group">
+          <button id="pointModeButton" class="button ghost tool-active" data-tool="point">点按前景</button>
+          <button id="keepModeButton" class="button ghost" data-tool="keep">保留模式</button>
+          <button id="eraseModeButton" class="button ghost" data-tool="erase">删除模式</button>
+        </div>
+
+        <label class="slider" for="brushInput">
+          <span>画笔大小</span>
+          <input id="brushInput" type="range" min="8" max="96" value="26">
+          <output id="brushValue">26px</output>
+        </label>
+
+        <label class="slider" for="featherInput">
+          <span>边缘平滑</span>
+          <input id="featherInput" type="range" min="0" max="14" value="4">
+          <output id="featherValue">4px</output>
+        </label>
+      </div>
+
+      <p id="status" class="status" data-kind="idle">上传一张 jpg / png / webp 图片后，先点击“开始自动抠图”。</p>
+      <p class="tip">
+        初次自动抠图会下载 U2NetP 模型，体积约 4.6MB。自动结果出来后，点按模式会添加前景提示点；
+        保留 / 删除模式可直接在图上涂抹；“优化抠图”会把这些标注并入当前 mask，再做孔洞填充、
+        小碎块移除和边缘平滑。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="panel canvas-panel">
+        <div class="panel-title">原图与辅助标注</div>
+        <div id="sourceWrap" class="canvas-shell interactive empty" data-empty="等待上传图片">
+          <div class="canvas-stack">
+            <canvas id="sourceCanvas"></canvas>
+            <canvas id="overlayCanvas" class="canvas-layer overlay-canvas"></canvas>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot-point"></i>前景提示点</span>
+          <span><i class="dot-keep"></i>保留涂抹</span>
+          <span><i class="dot-erase"></i>删除涂抹</span>
+        </div>
+      </article>
+
+      <article class="panel canvas-panel">
+        <div class="panel-title">优化后的 Mask 与透明结果</div>
+        <div class="result-stack">
+          <div id="maskWrap" class="canvas-shell checker compact empty" data-empty="等待自动抠图">
+            <div class="canvas-stack">
+              <canvas id="maskCanvas"></canvas>
+            </div>
+          </div>
+
+          <div id="resultWrap" class="canvas-shell checker empty" data-empty="等待自动抠图">
+            <div class="canvas-stack">
+              <canvas id="resultCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/ort.min.js"></script>
+  <script>
+    (() => {
+      const MODEL_NAME = "U2NetP";
+      const MODEL_SOURCES = [
+        {
+          label: "jsDelivr",
+          url: "https://cdn.jsdelivr.net/npm/free-background-remover@1.0.6/u2netp.onnx"
+        }
+      ];
+      const ORT_WASM_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/";
+      const MODEL_INPUT_SIZE = 320;
+      const MAX_EDGE = 1024;
+      const TOOL_POINT = "point";
+      const TOOL_KEEP = "keep";
+      const TOOL_ERASE = "erase";
+
+      const els = {
+        fileInput: document.getElementById("fileInput"),
+        runButton: document.getElementById("runButton"),
+        optimizeButton: document.getElementById("optimizeButton"),
+        clearButton: document.getElementById("clearButton"),
+        pointModeButton: document.getElementById("pointModeButton"),
+        keepModeButton: document.getElementById("keepModeButton"),
+        eraseModeButton: document.getElementById("eraseModeButton"),
+        brushInput: document.getElementById("brushInput"),
+        brushValue: document.getElementById("brushValue"),
+        featherInput: document.getElementById("featherInput"),
+        featherValue: document.getElementById("featherValue"),
+        downloadButton: document.getElementById("downloadButton"),
+        status: document.getElementById("status"),
+        sourceWrap: document.getElementById("sourceWrap"),
+        maskWrap: document.getElementById("maskWrap"),
+        resultWrap: document.getElementById("resultWrap"),
+        sourceCanvas: document.getElementById("sourceCanvas"),
+        overlayCanvas: document.getElementById("overlayCanvas"),
+        maskCanvas: document.getElementById("maskCanvas"),
+        resultCanvas: document.getElementById("resultCanvas")
+      };
+
+      const state = {
+        isBusy: false,
+        sessionPromise: null,
+        runtimeLabel: "",
+        modelSourceLabel: "",
+        sourceCanvas: null,
+        autoMaskCanvas: null,
+        computedMaskCanvas: null,
+        resultUrl: "",
+        baseName: "cutout",
+        renderToken: 0,
+        tool: TOOL_POINT,
+        brushSize: Number(els.brushInput.value),
+        annotations: createEmptyAnnotations()
+      };
+
+      ort.env.wasm.wasmPaths = ORT_WASM_BASE;
+      ort.env.wasm.proxy = true;
+
+      els.fileInput.addEventListener("change", handleFileSelect);
+      els.runButton.addEventListener("click", handleRun);
+      els.optimizeButton.addEventListener("click", handleOptimize);
+      els.clearButton.addEventListener("click", handleClearAnnotations);
+      els.pointModeButton.addEventListener("click", () => setTool(TOOL_POINT));
+      els.keepModeButton.addEventListener("click", () => setTool(TOOL_KEEP));
+      els.eraseModeButton.addEventListener("click", () => setTool(TOOL_ERASE));
+      els.brushInput.addEventListener("input", handleBrushInput);
+      els.featherInput.addEventListener("input", handleFeatherInput);
+      els.overlayCanvas.addEventListener("pointerdown", handleOverlayPointerDown);
+      els.overlayCanvas.addEventListener("pointermove", handleOverlayPointerMove);
+      els.overlayCanvas.addEventListener("pointerup", handleOverlayPointerUp);
+      els.overlayCanvas.addEventListener("pointercancel", handleOverlayPointerUp);
+      els.overlayCanvas.addEventListener("pointerleave", handleOverlayPointerUp);
+      els.overlayCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
+      els.downloadButton.addEventListener("click", (event) => {
+        if (els.downloadButton.classList.contains("disabled")) {
+          event.preventDefault();
+        }
+      });
+
+      updateBrushLabel();
+      updateFeatherLabel();
+      setTool(state.tool);
+      updateControls();
+
+      async function handleFileSelect(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) {
+          return;
+        }
+
+        clearDownload();
+        state.baseName = pickBaseName(file.name);
+        state.autoMaskCanvas = null;
+        state.computedMaskCanvas = null;
+        clearResultCanvases();
+
+        try {
+          setBusy(true);
+          setStatus("正在读取并缩放图片...", "loading");
+          await nextFrame();
+
+          state.sourceCanvas = await decodeAndScaleImage(file);
+          drawCanvas(state.sourceCanvas, els.sourceCanvas);
+          resetAnnotations(state.sourceCanvas.width, state.sourceCanvas.height);
+
+          markCanvasEmpty(els.sourceWrap, false);
+          markCanvasEmpty(els.maskWrap, true);
+          markCanvasEmpty(els.resultWrap, true);
+
+          setStatus(
+            "图片已准备完成，处理尺寸为 " +
+              state.sourceCanvas.width +
+              " x " +
+              state.sourceCanvas.height +
+              "。接下来先运行自动抠图。",
+            "idle"
+          );
+        } catch (error) {
+          console.error(error);
+          state.sourceCanvas = null;
+          resetAnnotations();
+          clearCanvas(els.sourceCanvas);
+          markCanvasEmpty(els.sourceWrap, true);
+          setStatus("图片加载失败：" + friendlyError(error), "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function handleRun() {
+        if (!state.sourceCanvas) {
+          return;
+        }
+
+        try {
+          setBusy(true);
+          clearDownload();
+
+          setStatus("正在加载 " + MODEL_NAME + " 模型...（首次下载约 4.6MB）", "loading");
+          await nextFrame();
+
+          const session = await ensureSession();
+          const { tensor, meta } = buildInputTensor(state.sourceCanvas);
+
+          setStatus("正在执行自动抠图...（" + MODEL_NAME + " / " + state.runtimeLabel + "）", "loading");
+          await nextFrame();
+
+          const feeds = { [session.inputNames[0]]: tensor };
+          const outputs = await session.run(feeds);
+          const outputTensor = outputs[session.outputNames[0]];
+
+          setStatus("正在生成初始 mask...", "loading");
+          await nextFrame();
+
+          state.autoMaskCanvas = buildBaseMaskCanvas(outputTensor, meta);
+          state.computedMaskCanvas = cloneCanvas(state.autoMaskCanvas);
+          resetAnnotations(state.sourceCanvas.width, state.sourceCanvas.height);
+
+          await renderResultFromMask();
+
+          setStatus("自动抠图完成。现在可以点按或涂抹，再点击“优化抠图”。", "idle");
+        } catch (error) {
+          console.error(error);
+          state.autoMaskCanvas = null;
+          state.computedMaskCanvas = null;
+          clearResultCanvases();
+          clearDownload();
+          setStatus("自动抠图失败：" + friendlyError(error), "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function handleOptimize() {
+        if (!state.autoMaskCanvas) {
+          return;
+        }
+
+        try {
+          setBusy(true);
+          clearDownload();
+
+          setStatus("正在合并点按与涂抹约束...", "loading");
+          await nextFrame();
+
+          state.computedMaskCanvas = buildOptimizedMaskCanvas(
+            state.autoMaskCanvas,
+            state.annotations,
+            state.brushSize
+          );
+
+          setStatus("正在刷新优化结果...", "loading");
+          await renderResultFromMask();
+
+          setStatus(buildOptimizeMessage(), "idle");
+        } catch (error) {
+          console.error(error);
+          setStatus("优化抠图失败：" + friendlyError(error), "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function handleClearAnnotations() {
+        if (!state.sourceCanvas) {
+          return;
+        }
+
+        resetAnnotations(state.sourceCanvas.width, state.sourceCanvas.height);
+        if (state.autoMaskCanvas) {
+          state.computedMaskCanvas = cloneCanvas(state.autoMaskCanvas);
+          await renderResultFromMask();
+          setStatus("已清除标注，并恢复到自动抠图结果。", "idle");
+        } else {
+          setStatus("已清除标注。", "idle");
+        }
+      }
+
+      async function handleFeatherInput() {
+        updateFeatherLabel();
+        if (state.computedMaskCanvas && !state.isBusy) {
+          await renderResultFromMask();
+        }
+      }
+
+      function handleBrushInput() {
+        state.brushSize = Number(els.brushInput.value);
+        updateBrushLabel();
+      }
+
+      function handleOverlayPointerDown(event) {
+        if (!canEditOverlay()) {
+          return;
+        }
+
+        const point = getCanvasPoint(event, els.overlayCanvas);
+        if (!point) {
+          return;
+        }
+
+        event.preventDefault();
+
+        if (state.tool === TOOL_POINT) {
+          addForegroundPoint(point.x, point.y);
+          redrawOverlay();
+          updateControls();
+          setStatus("已添加一个前景提示点，点击“优化抠图”即可生效。", "idle");
+          return;
+        }
+
+        const stroke = {
+          mode: state.tool,
+          size: state.brushSize,
+          points: [point]
+        };
+        state.annotations.strokes.push(stroke);
+        state.annotations.activeStroke = stroke;
+        rasterizeStrokeDot(stroke.mode, point.x, point.y, stroke.size);
+        redrawOverlay();
+        els.overlayCanvas.setPointerCapture(event.pointerId);
+        updateControls();
+      }
+
+      function handleOverlayPointerMove(event) {
+        if (!state.annotations.activeStroke) {
+          return;
+        }
+
+        const point = getCanvasPoint(event, els.overlayCanvas);
+        if (!point) {
+          return;
+        }
+
+        event.preventDefault();
+
+        const stroke = state.annotations.activeStroke;
+        const previous = stroke.points[stroke.points.length - 1];
+        stroke.points.push(point);
+        rasterizeStrokeSegment(stroke.mode, previous, point, stroke.size);
+        redrawOverlay();
+      }
+
+      function handleOverlayPointerUp(event) {
+        if (state.annotations.activeStroke) {
+          state.annotations.activeStroke = null;
+          updateControls();
+        }
+
+        if (event && typeof event.pointerId === "number" && els.overlayCanvas.hasPointerCapture(event.pointerId)) {
+          els.overlayCanvas.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      async function ensureSession() {
+        if (!state.sessionPromise) {
+          state.sessionPromise = createSession().catch((error) => {
+            state.sessionPromise = null;
+            throw error;
+          });
+        }
+        return state.sessionPromise;
+      }
+
+      async function createSession() {
+        const attempts = [
+          {
+            executionProviders: ["webgl", "wasm"],
+            runtimeLabel: "WebGL / WASM",
+            proxy: true
+          },
+          {
+            executionProviders: ["wasm"],
+            runtimeLabel: "WASM Worker",
+            proxy: true
+          },
+          {
+            executionProviders: ["wasm"],
+            runtimeLabel: "WASM",
+            proxy: false
+          }
+        ];
+
+        let lastError = null;
+
+        for (const source of MODEL_SOURCES) {
+          for (const attempt of attempts) {
+            try {
+              ort.env.wasm.proxy = attempt.proxy;
+              const session = await ort.InferenceSession.create(source.url, {
+                executionProviders: attempt.executionProviders
+              });
+              state.runtimeLabel = attempt.runtimeLabel;
+              state.modelSourceLabel = source.label;
+              return session;
+            } catch (error) {
+              lastError = error;
+              console.warn("Session init failed:", source.label, attempt.runtimeLabel, error);
+            }
+          }
+        }
+
+        throw lastError || new Error(MODEL_NAME + " 模型初始化失败");
+      }
+
+      async function decodeAndScaleImage(file) {
+        if ("createImageBitmap" in window) {
+          const bitmap = await createImageBitmap(file);
+          try {
+            return scaleDrawable(bitmap);
+          } finally {
+            if (bitmap.close) {
+              bitmap.close();
+            }
+          }
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const image = await loadImage(objectUrl);
+          return scaleDrawable(image);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      }
+
+      function scaleDrawable(drawable) {
+        const width = drawable.width;
+        const height = drawable.height;
+        const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+        const targetWidth = Math.max(1, Math.round(width * scale));
+        const targetHeight = Math.max(1, Math.round(height * scale));
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(drawable, 0, 0, width, height, 0, 0, targetWidth, targetHeight);
+        return canvas;
+      }
+
+      function buildInputTensor(sourceCanvas) {
+        const sourceWidth = sourceCanvas.width;
+        const sourceHeight = sourceCanvas.height;
+        const scale = Math.min(MODEL_INPUT_SIZE / sourceWidth, MODEL_INPUT_SIZE / sourceHeight);
+        const drawWidth = Math.max(1, Math.round(sourceWidth * scale));
+        const drawHeight = Math.max(1, Math.round(sourceHeight * scale));
+        const padX = Math.floor((MODEL_INPUT_SIZE - drawWidth) / 2);
+        const padY = Math.floor((MODEL_INPUT_SIZE - drawHeight) / 2);
+
+        const modelCanvas = document.createElement("canvas");
+        const modelCtx = modelCanvas.getContext("2d", { willReadFrequently: true });
+        modelCanvas.width = MODEL_INPUT_SIZE;
+        modelCanvas.height = MODEL_INPUT_SIZE;
+
+        modelCtx.fillStyle = "#000";
+        modelCtx.fillRect(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+        modelCtx.imageSmoothingEnabled = true;
+        modelCtx.imageSmoothingQuality = "high";
+        modelCtx.drawImage(
+          sourceCanvas,
+          0,
+          0,
+          sourceWidth,
+          sourceHeight,
+          padX,
+          padY,
+          drawWidth,
+          drawHeight
+        );
+
+        const imageData = modelCtx.getImageData(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE).data;
+        const area = MODEL_INPUT_SIZE * MODEL_INPUT_SIZE;
+        const data = new Float32Array(area * 3);
+        const mean = [0.485, 0.456, 0.406];
+        const std = [0.229, 0.224, 0.225];
+
+        for (let i = 0, px = 0; i < area; i += 1, px += 4) {
+          const r = imageData[px] / 255;
+          const g = imageData[px + 1] / 255;
+          const b = imageData[px + 2] / 255;
+          data[i] = (r - mean[0]) / std[0];
+          data[area + i] = (g - mean[1]) / std[1];
+          data[area * 2 + i] = (b - mean[2]) / std[2];
+        }
+
+        return {
+          tensor: new ort.Tensor("float32", data, [1, 3, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE]),
+          meta: {
+            padX,
+            padY,
+            drawWidth,
+            drawHeight,
+            sourceWidth,
+            sourceHeight
+          }
+        };
+      }
+
+      function buildBaseMaskCanvas(outputTensor, meta) {
+        const mask = normalizeMaskTensor(outputTensor);
+        const rawCanvas = document.createElement("canvas");
+        const rawCtx = rawCanvas.getContext("2d", { willReadFrequently: true });
+        rawCanvas.width = mask.width;
+        rawCanvas.height = mask.height;
+
+        const rawImage = rawCtx.createImageData(mask.width, mask.height);
+        for (let i = 0; i < mask.values.length; i += 1) {
+          const value = Math.max(0, Math.min(255, Math.round(mask.values[i] * 255)));
+          const offset = i * 4;
+          rawImage.data[offset] = value;
+          rawImage.data[offset + 1] = value;
+          rawImage.data[offset + 2] = value;
+          rawImage.data[offset + 3] = 255;
+        }
+        rawCtx.putImageData(rawImage, 0, 0);
+
+        const fittedCanvas = document.createElement("canvas");
+        const fittedCtx = fittedCanvas.getContext("2d", { willReadFrequently: true });
+        fittedCanvas.width = meta.sourceWidth;
+        fittedCanvas.height = meta.sourceHeight;
+        fittedCtx.imageSmoothingEnabled = true;
+        fittedCtx.imageSmoothingQuality = "high";
+        fittedCtx.drawImage(
+          rawCanvas,
+          meta.padX,
+          meta.padY,
+          meta.drawWidth,
+          meta.drawHeight,
+          0,
+          0,
+          meta.sourceWidth,
+          meta.sourceHeight
+        );
+
+        return fittedCanvas;
+      }
+
+      function normalizeMaskTensor(tensor) {
+        const dims = tensor.dims || [];
+        const width = dims.length >= 1 ? dims[dims.length - 1] : MODEL_INPUT_SIZE;
+        const height = dims.length >= 2 ? dims[dims.length - 2] : MODEL_INPUT_SIZE;
+        const size = width * height;
+        const source = tensor.data;
+        const values = new Float32Array(size);
+
+        let min = Number.POSITIVE_INFINITY;
+        let max = Number.NEGATIVE_INFINITY;
+        for (let i = 0; i < size; i += 1) {
+          const value = Number(source[i]);
+          values[i] = value;
+          if (value < min) {
+            min = value;
+          }
+          if (value > max) {
+            max = value;
+          }
+        }
+
+        if (tensor.type === "uint8") {
+          for (let i = 0; i < size; i += 1) {
+            values[i] = values[i] / 255;
+          }
+        } else if (max - min > 1e-6 && (min < 0 || max > 1)) {
+          const range = max - min;
+          for (let i = 0; i < size; i += 1) {
+            values[i] = (values[i] - min) / range;
+          }
+        } else {
+          for (let i = 0; i < size; i += 1) {
+            values[i] = Math.max(0, Math.min(1, values[i]));
+          }
+        }
+
+        return { values, width, height };
+      }
+
+      function buildOptimizedMaskCanvas(baseMaskCanvas, annotations, brushSize) {
+        const width = baseMaskCanvas.width;
+        const height = baseMaskCanvas.height;
+        const size = width * height;
+        const baseValues = readCanvasAsNormalizedMask(baseMaskCanvas);
+        const keepMask = readCanvasAsBinaryMask(annotations.keepMaskCanvas);
+        const eraseMask = readCanvasAsBinaryMask(annotations.eraseMaskCanvas);
+        const pointMask = readCanvasAsBinaryMask(annotations.pointMaskCanvas);
+        const seedMask = new Uint8Array(size);
+        const backgroundConstraintMask = new Uint8Array(size);
+        const mergedValues = new Float32Array(size);
+
+        for (let i = 0; i < size; i += 1) {
+          const forceForeground = keepMask[i] || pointMask[i];
+          const forceBackground = eraseMask[i];
+          let value = baseValues[i];
+
+          if (forceBackground) {
+            value = 0;
+          }
+          if (forceForeground) {
+            value = 1;
+          }
+
+          mergedValues[i] = value;
+          seedMask[i] = forceForeground ? 1 : 0;
+          backgroundConstraintMask[i] = forceBackground ? 1 : 0;
+        }
+
+        let binaryMask = thresholdMask(mergedValues, 0.5);
+        reapplyHardConstraints(binaryMask, seedMask, backgroundConstraintMask);
+        binaryMask = fillInternalHoles(binaryMask, width, height, backgroundConstraintMask);
+        binaryMask = removeSmallForegroundComponents(binaryMask, width, height, seedMask, brushSize);
+        reapplyHardConstraints(binaryMask, seedMask, backgroundConstraintMask);
+
+        return binaryMaskToCanvas(binaryMask, width, height);
+      }
+
+      function readCanvasAsNormalizedMask(canvas) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const values = new Float32Array(canvas.width * canvas.height);
+
+        for (let i = 0, px = 0; i < values.length; i += 1, px += 4) {
+          values[i] = image[px] / 255;
+        }
+
+        return values;
+      }
+
+      function readCanvasAsBinaryMask(canvas) {
+        const size = canvas.width * canvas.height;
+        const mask = new Uint8Array(size);
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+        for (let i = 0, px = 0; i < size; i += 1, px += 4) {
+          mask[i] = image[px + 3] > 0 || image[px] > 0 ? 1 : 0;
+        }
+
+        return mask;
+      }
+
+      function thresholdMask(values, threshold) {
+        const binary = new Uint8Array(values.length);
+        for (let i = 0; i < values.length; i += 1) {
+          binary[i] = values[i] >= threshold ? 1 : 0;
+        }
+        return binary;
+      }
+
+      function reapplyHardConstraints(binaryMask, seedMask, backgroundConstraintMask) {
+        for (let i = 0; i < binaryMask.length; i += 1) {
+          if (seedMask[i]) {
+            binaryMask[i] = 1;
+          }
+          if (backgroundConstraintMask[i]) {
+            binaryMask[i] = 0;
+          }
+        }
+      }
+
+      function fillInternalHoles(binaryMask, width, height, protectedBackgroundMask) {
+        const size = binaryMask.length;
+        const visited = new Uint8Array(size);
+        const queue = new Int32Array(size);
+
+        let head = 0;
+        let tail = 0;
+
+        function enqueue(index) {
+          visited[index] = 1;
+          queue[tail] = index;
+          tail += 1;
+        }
+
+        function visitBackgroundRegion(startIndex) {
+          const pixels = [];
+          let touchesProtectedBackground = false;
+
+          enqueue(startIndex);
+          while (head < tail) {
+            const index = queue[head];
+            head += 1;
+            pixels.push(index);
+
+            if (protectedBackgroundMask[index]) {
+              touchesProtectedBackground = true;
+            }
+
+            const x = index % width;
+            const y = (index - x) / width;
+
+            if (x > 0) {
+              const left = index - 1;
+              if (!visited[left] && binaryMask[left] === 0) {
+                enqueue(left);
+              }
+            }
+            if (x + 1 < width) {
+              const right = index + 1;
+              if (!visited[right] && binaryMask[right] === 0) {
+                enqueue(right);
+              }
+            }
+            if (y > 0) {
+              const top = index - width;
+              if (!visited[top] && binaryMask[top] === 0) {
+                enqueue(top);
+              }
+            }
+            if (y + 1 < height) {
+              const bottom = index + width;
+              if (!visited[bottom] && binaryMask[bottom] === 0) {
+                enqueue(bottom);
+              }
+            }
+          }
+
+          return { pixels, touchesProtectedBackground };
+        }
+
+        for (let x = 0; x < width; x += 1) {
+          const top = x;
+          const bottom = (height - 1) * width + x;
+          if (binaryMask[top] === 0 && !visited[top]) {
+            head = tail;
+            enqueue(top);
+            while (head < tail) {
+              const index = queue[head];
+              head += 1;
+              const px = index % width;
+              const py = (index - px) / width;
+              if (px > 0) {
+                const left = index - 1;
+                if (!visited[left] && binaryMask[left] === 0) {
+                  enqueue(left);
+                }
+              }
+              if (px + 1 < width) {
+                const right = index + 1;
+                if (!visited[right] && binaryMask[right] === 0) {
+                  enqueue(right);
+                }
+              }
+              if (py > 0) {
+                const upper = index - width;
+                if (!visited[upper] && binaryMask[upper] === 0) {
+                  enqueue(upper);
+                }
+              }
+              if (py + 1 < height) {
+                const lower = index + width;
+                if (!visited[lower] && binaryMask[lower] === 0) {
+                  enqueue(lower);
+                }
+              }
+            }
+          }
+          if (binaryMask[bottom] === 0 && !visited[bottom]) {
+            head = tail;
+            enqueue(bottom);
+            while (head < tail) {
+              const index = queue[head];
+              head += 1;
+              const px = index % width;
+              const py = (index - px) / width;
+              if (px > 0) {
+                const left = index - 1;
+                if (!visited[left] && binaryMask[left] === 0) {
+                  enqueue(left);
+                }
+              }
+              if (px + 1 < width) {
+                const right = index + 1;
+                if (!visited[right] && binaryMask[right] === 0) {
+                  enqueue(right);
+                }
+              }
+              if (py > 0) {
+                const upper = index - width;
+                if (!visited[upper] && binaryMask[upper] === 0) {
+                  enqueue(upper);
+                }
+              }
+              if (py + 1 < height) {
+                const lower = index + width;
+                if (!visited[lower] && binaryMask[lower] === 0) {
+                  enqueue(lower);
+                }
+              }
+            }
+          }
+        }
+
+        for (let y = 0; y < height; y += 1) {
+          const left = y * width;
+          const right = left + width - 1;
+          if (binaryMask[left] === 0 && !visited[left]) {
+            head = tail;
+            enqueue(left);
+            while (head < tail) {
+              const index = queue[head];
+              head += 1;
+              const px = index % width;
+              const py = (index - px) / width;
+              if (px > 0) {
+                const next = index - 1;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (px + 1 < width) {
+                const next = index + 1;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (py > 0) {
+                const next = index - width;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (py + 1 < height) {
+                const next = index + width;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+            }
+          }
+          if (binaryMask[right] === 0 && !visited[right]) {
+            head = tail;
+            enqueue(right);
+            while (head < tail) {
+              const index = queue[head];
+              head += 1;
+              const px = index % width;
+              const py = (index - px) / width;
+              if (px > 0) {
+                const next = index - 1;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (px + 1 < width) {
+                const next = index + 1;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (py > 0) {
+                const next = index - width;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+              if (py + 1 < height) {
+                const next = index + width;
+                if (!visited[next] && binaryMask[next] === 0) {
+                  enqueue(next);
+                }
+              }
+            }
+          }
+        }
+
+        for (let index = 0; index < size; index += 1) {
+          if (binaryMask[index] !== 0 || visited[index]) {
+            continue;
+          }
+
+          head = tail = 0;
+          const region = visitBackgroundRegion(index);
+          if (!region.touchesProtectedBackground) {
+            for (let i = 0; i < region.pixels.length; i += 1) {
+              binaryMask[region.pixels[i]] = 1;
+            }
+          }
+        }
+
+        return binaryMask;
+      }
+
+      function removeSmallForegroundComponents(binaryMask, width, height, seedMask, brushSize) {
+        const size = binaryMask.length;
+        const labels = new Int32Array(size);
+        const queue = new Int32Array(size);
+        const components = [null];
+        const minArea = Math.max(96, Math.round(size * 0.00035), Math.round(brushSize * brushSize * 0.45));
+        let nextLabel = 1;
+        let largestArea = 0;
+        let largestLabel = 0;
+        let seededComponentKept = false;
+
+        for (let index = 0; index < size; index += 1) {
+          if (binaryMask[index] !== 1 || labels[index] !== 0) {
+            continue;
+          }
+
+          let head = 0;
+          let tail = 0;
+          let area = 0;
+          let hasSeed = false;
+
+          labels[index] = nextLabel;
+          queue[tail] = index;
+          tail += 1;
+
+          while (head < tail) {
+            const current = queue[head];
+            head += 1;
+            area += 1;
+
+            if (seedMask[current]) {
+              hasSeed = true;
+            }
+
+            const x = current % width;
+            const y = (current - x) / width;
+
+            const neighbors = [
+              x > 0 ? current - 1 : -1,
+              x + 1 < width ? current + 1 : -1,
+              y > 0 ? current - width : -1,
+              y + 1 < height ? current + width : -1,
+              x > 0 && y > 0 ? current - width - 1 : -1,
+              x + 1 < width && y > 0 ? current - width + 1 : -1,
+              x > 0 && y + 1 < height ? current + width - 1 : -1,
+              x + 1 < width && y + 1 < height ? current + width + 1 : -1
+            ];
+
+            for (let i = 0; i < neighbors.length; i += 1) {
+              const next = neighbors[i];
+              if (next >= 0 && binaryMask[next] === 1 && labels[next] === 0) {
+                labels[next] = nextLabel;
+                queue[tail] = next;
+                tail += 1;
+              }
+            }
+          }
+
+          components[nextLabel] = {
+            area,
+            hasSeed
+          };
+
+          if (area > largestArea) {
+            largestArea = area;
+            largestLabel = nextLabel;
+          }
+          if (hasSeed) {
+            seededComponentKept = true;
+          }
+
+          nextLabel += 1;
+        }
+
+        const keepLabels = new Uint8Array(nextLabel);
+        for (let label = 1; label < nextLabel; label += 1) {
+          const component = components[label];
+          if (!component) {
+            continue;
+          }
+
+          if (component.hasSeed || component.area >= minArea) {
+            keepLabels[label] = 1;
+          }
+        }
+
+        if (!seededComponentKept && largestLabel) {
+          keepLabels[largestLabel] = 1;
+        }
+
+        const result = new Uint8Array(size);
+        for (let i = 0; i < size; i += 1) {
+          const label = labels[i];
+          result[i] = label > 0 && keepLabels[label] ? 1 : 0;
+        }
+        return result;
+      }
+
+      function binaryMaskToCanvas(binaryMask, width, height) {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        canvas.width = width;
+        canvas.height = height;
+
+        const image = ctx.createImageData(width, height);
+        for (let i = 0; i < binaryMask.length; i += 1) {
+          const value = binaryMask[i] ? 255 : 0;
+          const offset = i * 4;
+          image.data[offset] = value;
+          image.data[offset + 1] = value;
+          image.data[offset + 2] = value;
+          image.data[offset + 3] = 255;
+        }
+        ctx.putImageData(image, 0, 0);
+        return canvas;
+      }
+
+      function featherMask(baseMaskCanvas, feather) {
+        const result = document.createElement("canvas");
+        const ctx = result.getContext("2d", { willReadFrequently: true });
+        result.width = baseMaskCanvas.width;
+        result.height = baseMaskCanvas.height;
+
+        if (feather > 0) {
+          ctx.filter = "blur(" + feather + "px)";
+        }
+        ctx.drawImage(baseMaskCanvas, 0, 0);
+        ctx.filter = "none";
+
+        const image = ctx.getImageData(0, 0, result.width, result.height);
+        const edge = Math.min(0.26, 0.08 + feather * 0.014);
+        const low = 0.5 - edge;
+        const high = 0.5 + edge;
+
+        for (let i = 0; i < image.data.length; i += 4) {
+          const alpha = smoothstep(low, high, image.data[i] / 255);
+          const value = Math.round(alpha * 255);
+          image.data[i] = value;
+          image.data[i + 1] = value;
+          image.data[i + 2] = value;
+          image.data[i + 3] = 255;
+        }
+
+        ctx.putImageData(image, 0, 0);
+        return result;
+      }
+
+      function composeTransparentCanvas(sourceCanvas, alphaCanvas) {
+        const result = document.createElement("canvas");
+        const ctx = result.getContext("2d", { willReadFrequently: true });
+        result.width = sourceCanvas.width;
+        result.height = sourceCanvas.height;
+        ctx.drawImage(sourceCanvas, 0, 0);
+
+        const color = ctx.getImageData(0, 0, result.width, result.height);
+        const alpha = alphaCanvas.getContext("2d", { willReadFrequently: true }).getImageData(
+          0,
+          0,
+          alphaCanvas.width,
+          alphaCanvas.height
+        ).data;
+
+        for (let i = 0; i < color.data.length; i += 4) {
+          const sourceAlpha = color.data[i + 3] / 255;
+          color.data[i + 3] = Math.round(alpha[i] * sourceAlpha);
+        }
+
+        ctx.putImageData(color, 0, 0);
+        return result;
+      }
+
+      async function renderResultFromMask() {
+        if (!state.sourceCanvas || !state.computedMaskCanvas) {
+          clearResultCanvases();
+          return;
+        }
+
+        const token = ++state.renderToken;
+        const feather = Number(els.featherInput.value);
+        const featheredMask = featherMask(state.computedMaskCanvas, feather);
+        const cutoutCanvas = composeTransparentCanvas(state.sourceCanvas, featheredMask);
+
+        drawCanvas(featheredMask, els.maskCanvas);
+        drawCanvas(cutoutCanvas, els.resultCanvas);
+        markCanvasEmpty(els.maskWrap, false);
+        markCanvasEmpty(els.resultWrap, false);
+
+        const blob = await canvasToBlob(cutoutCanvas);
+        if (token !== state.renderToken) {
+          return;
+        }
+
+        clearDownload();
+        state.resultUrl = URL.createObjectURL(blob);
+        els.downloadButton.href = state.resultUrl;
+        els.downloadButton.download = state.baseName + "-transparent.png";
+        updateControls();
+      }
+
+      function canvasToBlob(canvas) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error("PNG 导出失败"));
+              return;
+            }
+            resolve(blob);
+          }, "image/png");
+        });
+      }
+
+      function createEmptyAnnotations() {
+        return {
+          foregroundPoints: [],
+          strokes: [],
+          keepMaskCanvas: null,
+          eraseMaskCanvas: null,
+          pointMaskCanvas: null,
+          activeStroke: null
+        };
+      }
+
+      function resetAnnotations(width, height) {
+        state.annotations = createEmptyAnnotations();
+        if (width && height) {
+          state.annotations.keepMaskCanvas = createMaskCanvas(width, height);
+          state.annotations.eraseMaskCanvas = createMaskCanvas(width, height);
+          state.annotations.pointMaskCanvas = createMaskCanvas(width, height);
+          resizeCanvas(els.overlayCanvas, width, height);
+        } else {
+          resizeCanvas(els.overlayCanvas, 0, 0);
+        }
+        redrawOverlay();
+        updateControls();
+      }
+
+      function createMaskCanvas(width, height) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      }
+
+      function addForegroundPoint(x, y) {
+        const radius = Math.max(10, Math.round(state.brushSize * 0.45));
+        const point = { x, y, radius };
+        state.annotations.foregroundPoints.push(point);
+
+        const ctx = state.annotations.pointMaskCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function rasterizeStrokeDot(mode, x, y, size) {
+        const ctx = getConstraintContext(mode);
+        if (!ctx) {
+          return;
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function rasterizeStrokeSegment(mode, fromPoint, toPoint, size) {
+        const ctx = getConstraintContext(mode);
+        if (!ctx) {
+          return;
+        }
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = size;
+        ctx.beginPath();
+        ctx.moveTo(fromPoint.x, fromPoint.y);
+        ctx.lineTo(toPoint.x, toPoint.y);
+        ctx.stroke();
+      }
+
+      function getConstraintContext(mode) {
+        const target =
+          mode === TOOL_KEEP
+            ? state.annotations.keepMaskCanvas
+            : mode === TOOL_ERASE
+              ? state.annotations.eraseMaskCanvas
+              : null;
+        return target ? target.getContext("2d") : null;
+      }
+
+      function redrawOverlay() {
+        const canvas = els.overlayCanvas;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < state.annotations.strokes.length; i += 1) {
+          const stroke = state.annotations.strokes[i];
+          if (!stroke.points.length) {
+            continue;
+          }
+
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = stroke.size;
+          ctx.strokeStyle =
+            stroke.mode === TOOL_KEEP
+              ? "rgba(35, 140, 98, 0.42)"
+              : "rgba(207, 75, 61, 0.42)";
+
+          if (stroke.points.length === 1) {
+            const point = stroke.points[0];
+            ctx.fillStyle = stroke.mode === TOOL_KEEP ? "rgba(35, 140, 98, 0.42)" : "rgba(207, 75, 61, 0.42)";
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, stroke.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let j = 1; j < stroke.points.length; j += 1) {
+            ctx.lineTo(stroke.points[j].x, stroke.points[j].y);
+          }
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < state.annotations.foregroundPoints.length; i += 1) {
+          const point = state.annotations.foregroundPoints[i];
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, Math.max(8, point.radius * 0.55), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(29, 115, 178, 0.88)";
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function buildOptimizeMessage() {
+        const pointCount = state.annotations.foregroundPoints.length;
+        let keepCount = 0;
+        let eraseCount = 0;
+
+        for (let i = 0; i < state.annotations.strokes.length; i += 1) {
+          const stroke = state.annotations.strokes[i];
+          if (stroke.mode === TOOL_KEEP) {
+            keepCount += 1;
+          }
+          if (stroke.mode === TOOL_ERASE) {
+            eraseCount += 1;
+          }
+        }
+
+        return (
+          "优化完成：前景点 " +
+          pointCount +
+          " 个，保留笔划 " +
+          keepCount +
+          " 条，删除笔划 " +
+          eraseCount +
+          " 条。"
+        );
+      }
+
+      function canEditOverlay() {
+        return Boolean(state.sourceCanvas && state.autoMaskCanvas && !state.isBusy);
+      }
+
+      function getCanvasPoint(event, canvas) {
+        if (!canvas.width || !canvas.height) {
+          return null;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+          return null;
+        }
+
+        const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+        return {
+          x: clamp(x, 0, canvas.width - 1),
+          y: clamp(y, 0, canvas.height - 1)
+        };
+      }
+
+      function setTool(tool) {
+        state.tool = tool;
+        els.pointModeButton.classList.toggle("tool-active", tool === TOOL_POINT);
+        els.keepModeButton.classList.toggle("tool-active", tool === TOOL_KEEP);
+        els.eraseModeButton.classList.toggle("tool-active", tool === TOOL_ERASE);
+        els.overlayCanvas.style.cursor = tool === TOOL_ERASE ? "cell" : "crosshair";
+      }
+
+      function updateBrushLabel() {
+        els.brushValue.textContent = state.brushSize + "px";
+      }
+
+      function updateFeatherLabel() {
+        els.featherValue.textContent = els.featherInput.value + "px";
+      }
+
+      function hasAnnotations() {
+        return state.annotations.foregroundPoints.length > 0 || state.annotations.strokes.length > 0;
+      }
+
+      function drawCanvas(source, target) {
+        resizeCanvas(target, source.width, source.height);
+        const ctx = target.getContext("2d");
+        ctx.clearRect(0, 0, target.width, target.height);
+        ctx.drawImage(source, 0, 0);
+      }
+
+      function cloneCanvas(source) {
+        const clone = document.createElement("canvas");
+        clone.width = source.width;
+        clone.height = source.height;
+        clone.getContext("2d").drawImage(source, 0, 0);
+        return clone;
+      }
+
+      function resizeCanvas(canvas, width, height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      function clearCanvas(canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function clearResultCanvases() {
+        clearCanvas(els.maskCanvas);
+        clearCanvas(els.resultCanvas);
+        markCanvasEmpty(els.maskWrap, true);
+        markCanvasEmpty(els.resultWrap, true);
+      }
+
+      function markCanvasEmpty(wrapper, empty) {
+        wrapper.classList.toggle("empty", empty);
+      }
+
+      function setBusy(nextBusy) {
+        state.isBusy = nextBusy;
+        updateControls();
+      }
+
+      function updateControls() {
+        const hasSource = Boolean(state.sourceCanvas);
+        const hasAutoMask = Boolean(state.autoMaskCanvas);
+
+        els.fileInput.disabled = state.isBusy;
+        els.runButton.disabled = !hasSource || state.isBusy;
+        els.optimizeButton.disabled = !hasAutoMask || state.isBusy;
+        els.clearButton.disabled = !hasSource || !hasAnnotations() || state.isBusy;
+        els.brushInput.disabled = !hasSource || state.isBusy;
+        els.featherInput.disabled = !state.computedMaskCanvas || state.isBusy;
+        els.pointModeButton.disabled = !hasSource || state.isBusy;
+        els.keepModeButton.disabled = !hasSource || state.isBusy;
+        els.eraseModeButton.disabled = !hasSource || state.isBusy;
+        els.downloadButton.classList.toggle("disabled", !state.resultUrl || state.isBusy);
+        els.downloadButton.setAttribute("aria-disabled", String(!state.resultUrl || state.isBusy));
+        els.sourceWrap.classList.toggle("ready", canEditOverlay());
+        els.overlayCanvas.style.pointerEvents = canEditOverlay() ? "auto" : "none";
+      }
+
+      function clearDownload() {
+        if (state.resultUrl) {
+          URL.revokeObjectURL(state.resultUrl);
+        }
+        state.resultUrl = "";
+        els.downloadButton.href = "#";
+        updateControls();
+      }
+
+      function setStatus(message, kind) {
+        els.status.textContent = message;
+        els.status.dataset.kind = kind;
+      }
+
+      function nextFrame() {
+        return new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-6, edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function pickBaseName(fileName) {
+        return fileName.replace(/\.[^.]+$/, "").trim() || "cutout";
+      }
+
+      function friendlyError(error) {
+        const message = error && error.message ? error.message : String(error);
+        if (/Failed to fetch/i.test(message)) {
+          return MODEL_NAME + " 模型下载失败，请检查网络或更换可访问 CDN 的环境。";
+        }
+        if (/create/i.test(message) && /session/i.test(message)) {
+          return "模型初始化失败，浏览器可能不支持当前推理加速路径。";
+        }
+        return message;
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("浏览器无法解码这张图片"));
+          image.src = src;
+        });
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+    })();
+  </script>
+</body>
+</html>

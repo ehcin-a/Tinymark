@@ -1,0 +1,14 @@
+{
+  "name": "tinymark-u2netp-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "busboy": "1.6.0",
+    "onnxruntime-node": "1.18.0",
+    "sharp": "0.32.6"
+  }
+}

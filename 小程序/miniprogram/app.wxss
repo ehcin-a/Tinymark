@@ -1,0 +1,23 @@
+page {
+  background: #f4f2ed;
+  color: #111010;
+  min-height: 100%;
+}
+
+view,
+button,
+input,
+navigator,
+text {
+  box-sizing: border-box;
+}
+
+button {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+button::after {
+  border: none;
+}

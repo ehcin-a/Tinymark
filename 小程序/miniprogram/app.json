@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/settings/index"
+  ],
+  "subPackages": [],
+  "window": {
+    "backgroundColor": "#f4f2ed",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#f4f2ed",
+    "navigationBarTitleText": "tinymark",
+    "navigationBarTextStyle": "black"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

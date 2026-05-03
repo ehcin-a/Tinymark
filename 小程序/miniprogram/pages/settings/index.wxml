@@ -1,0 +1,54 @@
+<view class="page-root">
+  <view class="settings-shell">
+    <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+      <view class="top-row" style="min-height: {{navBarHeight}}px; padding-right: {{navSideWidth}}px;">
+        <view class="back-action tap-button" bindtap="goBack">返回</view>
+        <view class="top-title">
+          <text class="brand-text">tiny</text>
+          <text class="brand-text brand-mark">mark</text>
+        </view>
+        <text class="top-meta">设置</text>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">精准抠图模式</text>
+        <view class="mode-button tap-button {{advancedMode ? 'mode-button-on' : ''}}" bindtap="toggleAdvancedMode">
+          {{advancedMode ? '已开启' : '已关闭'}}
+        </view>
+      </view>
+      <text class="note">开启后会把 mark 上传到云函数，优先使用 U2NetP 服务；如果只填写 remove.bg Key，也会直接调用 remove.bg 生成透明主体并提取轮廓。</text>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">U2NetP 服务地址</text>
+      </view>
+      <input
+        class="key-input"
+        placeholder="例如：https://你的服务域名/cutout"
+        bindinput="handleServiceUrlInput"
+        bindblur="saveServiceUrl"
+        value="{{u2netpServiceUrl}}"
+      />
+      <text class="note">微信云函数本身不直接跑模型，这里填写外部 U2NetP 服务地址，云函数会把 mark 图片转发过去并取回透明 PNG。</text>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">remove.bg API Key</text>
+      </view>
+      <input
+        class="key-input"
+        password="true"
+        placeholder="可单独使用，也可作为 U2NetP 备用"
+        bindinput="handleApiKeyInput"
+        bindblur="saveApiKey"
+        value="{{removeBgApiKey}}"
+      />
+      <text class="note">开启精准抠图后，如果没有填写 U2NetP 服务地址，会直接使用 remove.bg；如果两者都填写，会在 U2NetP 失败时自动兜底。</text>
+      <text class="saved">{{savedText}}</text>
+    </view>
+  </view>
+</view>
